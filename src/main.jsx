@@ -95,18 +95,54 @@ function App() {
     }
   }
   async function shareResult() {
+    if (!current || !result) return;
+
     track('test_share', current);
-    // 모바일에서는 휴대폰 기본 공유 메뉴 사용 (카카오톡 등 설치된 앱 선택 가능).
-    if (!canNativeShare) { await copyLink(); return; }
+
+    if (!canNativeShare) {
+      await copyLink();
+      return;
+    }
+
+    const shareData = {
+      title: current.title,
+      url: testUrl,
+    };
+
     try {
-      await navigator.share({
-        title: current.title,
-        text: '너는 어떤 결과 나오는지 해봐! ✨',
-        url: testUrl,
-      });
+      const blob = await createResultImage(
+        current, result, SITE.name, score, imagePath
+      );
+
+      const file = new File(
+        [blob],
+        `${current.id}-${resultKey}.png`,
+        { type: 'image/png' }
+      );
+
+      const imageShareData = {
+        ...shareData,
+        files: [file],
+      };
+
+      // 이미지와 링크 동시 공유 지원 여부 확인
+      if (navigator.canShare?.(imageShareData)) {
+        await navigator.share(imageShareData);
+      } else {
+        await navigator.share(shareData);
+      }
+
     } catch (error) {
-      // 사용자가 공유창을 닫았을 경우는 오류가 아닙니다.
-      if (error?.name !== 'AbortError') await copyLink();
+      // 사용자가 공유를 취소한 경우
+      if (error?.name === 'AbortError') return;
+
+      try {
+        await navigator.share(shareData);
+      } catch (fallbackError) {
+        if (fallbackError?.name !== 'AbortError') {
+          await copyLink();
+        }
+      }
     }
   }
   function choose(index) {
