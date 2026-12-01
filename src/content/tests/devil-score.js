@@ -70,36 +70,42 @@ const questions = [
 const results = {
   level1: {
     min: 0, max: 3,
+    image: '/images/devil-score/devil-level-1.png',
     emoji: '😇', title: '잘못 배정된 천사', subtitle: '인사팀의 행정 착오로 확인되었습니다.', color: '#FFF1D1',
     description: '악마가 되기에는 양심이 지나치게 건강합니다. 남에게 피해를 주느니 차라리 본인이 손해를 보는 편이며, 악행을 저지를 기회가 주어져도 제대로 활용하지 못합니다. 지옥에서의 성장 가능성이 희박하여 천국으로 반송될 예정입니다.',
     traits: ['지옥 내 직급: 입사 취소', '주요 결격 사유: 과도한 인류애', '인사팀 의견: 저희가 찾던 인재가 아닙니다.'],
   },
   level2: {
     min: 4, max: 7,
+    image: '/images/devil-score/devil-level-2.png',
     emoji: '🥺', title: '양심 과다 악마', subtitle: '악행을 저지르기엔 양심이 너무 큽니다.', color: '#FFE4EC',
     description: '가끔 못된 생각을 하기는 하지만 실행에 옮기기까지 넘어야 할 양심의 벽이 너무 높습니다. 큰맘 먹고 나쁜 짓을 해도 집에 돌아와 후회할 가능성이 높습니다. 악마로서의 잠재력은 있으나 양심 제거 교육이 필요합니다.',
     traits: ['지옥 내 직급: 수습사원', '주요 결격 사유: 죄책감', '인사팀 의견: 아직 인간성이 많이 남아 있습니다.'],
   },
   level3: {
     min: 8, max: 12,
+    image: '/images/devil-score/devil-level-3.png',
     emoji: '👿', title: '말랑말랑 초보 악마', subtitle: '소소한 악행부터 차근차근 실천 중입니다.', color: '#FAD8E6',
     description: '착하게 살아가고 있지만 항상 착할 생각은 없습니다. 가끔 남의 불행이 재미있고, 아무도 모른다면 작은 이득 정도는 챙기고 싶습니다. 다만 본격적인 악행을 저지르기에는 아직 마음이 말랑말랑합니다.',
     traits: ['지옥 내 직급: 신입사원', '주요 특기: 소심한 악행', '인사팀 의견: 발전 가능성이 기대됩니다.'],
   },
   level4: {
     min: 13, max: 17,
+    image: '/images/devil-score/devil-level-4.png',
     emoji: '😈', title: '생활형 악마', subtitle: '양심도 상황에 따라 유동적으로 운영합니다.', color: '#EADBF7',
     description: '착하게 행동하는 것과 본인의 이익을 챙기는 것 사이에서 절묘한 균형을 유지합니다. 굳이 나쁜 짓을 찾아서 하지는 않지만, 기회가 찾아오면 놓치지 않는 편입니다. 인간 사회에 자연스럽게 녹아들 수 있는 실용적인 악마입니다.',
     traits: ['지옥 내 직급: 대리', '주요 특기: 선택적 양심', '인사팀 의견: 현장 실무에 적합한 인재입니다.'],
   },
   level5: {
     min: 18, max: 22,
+    image: '/images/devil-score/devil-level-5.png',
     emoji: '🏆', title: '지옥의 우수사원', subtitle: '별도의 직무 교육이 필요하지 않습니다.', color: '#F9D0D5',
     description: '남들이 양심과 씨름하는 동안 이미 행동을 마친 상태입니다. 평범한 상황에서도 악행의 기회를 발견하는 창의력이 돋보입니다. 타고난 재능과 뛰어난 실행력을 인정받아 이달의 우수사원으로 선정되었습니다.',
     traits: ['지옥 내 직급: 부장', '주요 특기: 창의적 악행', '인사팀 의견: 특별 승진을 적극 추천합니다.'],
   },
   level6: {
     min: 23, max: 28,
+    image: '/images/devil-score/devil-level-6.png',
     emoji: '🔥', title: '지옥에서도 손절당한 악마', subtitle: '저희도 이 정도까지는 원하지 않았습니다.', color: '#E5CDE1',
     description: '악마력은 뛰어나지만 조직 내 악마들마저 당신을 부담스러워합니다. 기존 악행 매뉴얼로는 설명할 수 없는 독창적인 사고방식을 보유하고 있습니다. 뛰어난 실적에도 불구하고 동료 악마들의 지속적인 민원으로 퇴출이 결정되었습니다.',
     traits: ['지옥 내 직급: 해고', '주요 특기: 상식 파괴', '인사팀 의견: 제발 혼자 활동해 주세요.'],
@@ -125,8 +131,8 @@ const info = {
   shareTitle: '내 안의 악마는 얼마나 착할까?',
   shareDescription: '지옥 인사팀에서 발급하는 나의 악마 인사평가서!',
   // 표지 PNG 업로드 후 아래 두 줄 앞의 // 를 지우세요.
-  // thumbnail: '/images/devil-score/cover.png',
-  // shareImage: '/images/devil-score/cover.png',
+thumbnail: '/images/devil-score/devil-score-cover.png',
+shareImage: '/images/devil-score/devil-score-cover.png',
 };
 
 
