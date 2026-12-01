@@ -14,11 +14,11 @@ export default {
   title: '나는 어떤 이모지일까?',
   subtitle: '나랑 제일 닮은 이모지 하나 찾기 🤨',
   category: 'fun',
-  thumbnail: '/images/emoji-me-cover.png',
+  thumbnail: '/images/emoji-me/emoji-me-cover.png',
   // 🟢 카카오톡·SNS 공유 미리보기 (테스트마다 다르게 설정)
   shareTitle: '나는 어떤 이모지일까?',
   shareDescription: '나랑 제일 닮은 이모지를 찾아봐 🤨',
-  shareImage: '/images/emoji-me-cover.png',
+  shareImage: '/images/emoji-me/emoji-me-cover.png',
   theme: 'peach',
   published: true,
   // 🔒 결과 계산용 내부 규칙: 질문마다 어느 쪽을 선택했는지 세어 최종 결과 결정
