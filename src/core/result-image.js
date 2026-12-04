@@ -1,6 +1,6 @@
 /**
  * 🔒 공통 시스템 — 테스트 결과를 PNG 이미지로 만듭니다.
- * 결과 제목·이모지·설명 등은 src/content/tests/ 파일에서 수정하세요.
+ * 결과 제목·이모지·설명 등은 tests/각 폴더/test.js에서 수정하세요.
  */
 function rounded(ctx, x, y, width, height, radius, color) {
   ctx.fillStyle = color;

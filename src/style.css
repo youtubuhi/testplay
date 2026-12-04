@@ -1,7 +1,7 @@
 /*
  * TEST PLAY — UI 디자인 전용 파일
- * 🟢 테스트 내용/결과는 src/content/tests/*.js 에서 수정하세요.
- * 🟢 사이트 이름/인스타그램은 src/content/site.js 에서 수정하세요.
+ * 🟢 테스트 내용/결과는 tests/각 폴더/test.js 에서 수정하세요.
+ * 🟢 사이트 이름/인스타그램은 config/site.js 에서 수정하세요.
  * 🔒 이 파일은 공통 화면의 색상/배치만 담당합니다.
  * 2026-11: 모바일 중심의 장난스럽고 또렷한 TEST PLAY 디자인
  */
@@ -159,17 +159,17 @@ footer a { display: inline-flex; align-items: center; gap: 6px; margin-top: 7px;
 .saju-notice { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; word-break: keep-all; }
 .saju-form .primary-btn { max-width: none; }
 .saju-form .prev { margin: 0 auto; }
+.saju-form button:disabled { opacity: .65; cursor: wait; }
 
-@media(max-width:560px) {
+@media(max-width:800px){
+  .test-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 26px 14px; }
+}
+@media(max-width:560px){
   .saju-panel { padding: 29px 18px; }
   .saju-form { gap: 22px; }
   .saju-date,.saju-time { gap: 6px; }
   .saju-form select { padding: 9px 6px; }
   .saju-toggle button { min-height: 46px; }
-}
-  .test-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 26px 14px; }
-}
-@media(max-width:560px){
   .container { width: calc(100% - 30px); }
   .header-inner { height: 66px; }
   .brand { font-size: 24px; letter-spacing: -1.25px; }
