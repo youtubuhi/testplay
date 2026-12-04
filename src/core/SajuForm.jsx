@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { lunarToSolar } from 'manseryeok';
-import { calculateYinYang } from './saju.js';
 
 /**
  * 🔒 시스템 영역
  * 사주 기반 테스트 공통 입력 화면
  */
 
-export default function SajuForm({ onComplete, onBack }) {
+export default function SajuForm({ onComplete, onBack, calculate }) {
   const [gender, setGender] = useState('');
   const [isLunar, setIsLunar] = useState(false);
   const [isLeapMonth, setIsLeapMonth] = useState(false);
@@ -82,7 +81,7 @@ export default function SajuForm({ onComplete, onBack }) {
         return;
       }
 
-      const result = calculateYinYang({
+      const result = calculate({
         gender,
         ...birth,
         hour: Number(hour),
@@ -95,7 +94,7 @@ export default function SajuForm({ onComplete, onBack }) {
       onComplete(result);
 
     } catch (err) {
-      console.error('음양 계산 오류:', err);
+      console.error('사주 계산 오류:', err);
 
       setError(
         '계산할 수 없는 날짜입니다. 생년월일과 윤달 여부를 다시 확인해 주세요.'
@@ -109,7 +108,7 @@ export default function SajuForm({ onComplete, onBack }) {
       <h1>당신은 언제 태어났나요?</h1>
 
       <p className="saju-intro">
-        태어날 때부터 정해진 나의 음양 기운
+        생년월일과 태어난 시간을 입력해 주세요.
       </p>
 
       <form className="saju-form" onSubmit={handleSubmit}>
@@ -285,7 +284,7 @@ export default function SajuForm({ onComplete, onBack }) {
         )}
 
         <button type="submit" className="primary-btn">
-          나의 음양 기운 확인하기
+          결과 확인하기
           <ArrowRight size={19} />
         </button>
 
