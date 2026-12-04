@@ -137,7 +137,36 @@ footer a { display: inline-flex; align-items: center; gap: 6px; margin-top: 7px;
 .recommendations .test-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
 .ad-slot {margin:16px 0;}
 
-@media(max-width:800px){
+/* 07. 사주 테스트 입력 화면 */
+.saju-panel { padding: 36px 28px; }
+.saju-panel h1 { margin: 0 0 10px; font-size: clamp(22px,5vw,28px); font-weight: 900; letter-spacing: -1px; word-break: keep-all; }
+.saju-intro { margin: 0 0 32px; color: var(--muted); font-size: 14px; }
+.saju-form { max-width: 440px; margin: 0 auto; display: grid; gap: 24px; }
+.saju-field { display: grid; gap: 12px; text-align: left; }
+.saju-field strong { font-size: 15px; font-weight: 900; }
+.saju-toggle,.saju-date,.saju-time { display: grid; gap: 8px; }
+.saju-toggle,.saju-time { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.saju-date { grid-template-columns: 1.4fr 1fr 1fr; }
+.saju-toggle button,.saju-form select { width: 100%; min-width: 0; min-height: 50px; padding: 10px; border: 2px solid var(--line); border-radius: 13px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+.saju-toggle button { font-size: 15px; font-weight: 800; }
+.saju-toggle button:hover,.saju-form select:focus { border-color: var(--purple); }
+.saju-toggle button[aria-pressed="true"] { background: var(--soft-purple); border-color: var(--purple); color: var(--purple-dark); }
+.saju-form select { font-size: 16px; }
+.saju-form select:disabled { background: #f5f2f7; color: #aaa3ad; cursor: not-allowed; }
+.saju-check { display: flex; align-items: center; gap: 9px; min-height: 30px; color: var(--muted); font-size: 13px; cursor: pointer; }
+.saju-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--purple); }
+.saju-error { margin: 0; padding: 13px; border-radius: 12px; background: #fff0f0; color: #ba4e55; font-size: 13px; line-height: 1.7; word-break: keep-all; }
+.saju-notice { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; word-break: keep-all; }
+.saju-form .primary-btn { max-width: none; }
+.saju-form .prev { margin: 0 auto; }
+
+@media(max-width:560px) {
+  .saju-panel { padding: 29px 18px; }
+  .saju-form { gap: 22px; }
+  .saju-date,.saju-time { gap: 6px; }
+  .saju-form select { padding: 9px 6px; }
+  .saju-toggle button { min-height: 46px; }
+}
   .test-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 26px 14px; }
 }
 @media(max-width:560px){
