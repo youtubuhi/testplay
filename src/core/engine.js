@@ -30,10 +30,26 @@ export function calculateResult(test, answerIndexes) {
 /** 🔒 콘텐츠 입력 검사 */
 export function validateTest(test) {
   const errors = [];
-  if (test.scoring?.mode && !['score','type','dimension'].includes(test.scoring.mode)) errors.push('계산 방식 확인 필요');
+  if (test.scoring?.mode && !['score','type','dimension','saju'].includes(test.scoring.mode)) errors.push('계산 방식 확인 필요');
   if (test.scoring?.mode === 'dimension' && (!Array.isArray(test.scoring.dimensions) || !test.scoring.outcomeMap)) throw new Error(`[${test.id}] 성향 조합 설정 필요`);
   if (!test.id || !/^[a-z0-9-]+$/.test(test.id)) errors.push('id는 영문 소문자, 숫자, - 만 사용');
-  if (!test.title || !Array.isArray(test.questions) || !test.questions.length) errors.push('제목과 질문이 필요함');
+  const isSaju = test.scoring?.mode === 'saju';
+
+  if (!test.title || !Array.isArray(test.questions) || (!isSaju && !test.questions.length)) {
+    errors.push('제목과 질문이 필요함');
+  }
+
+  // 사주 테스트 결과 10종 확인
+  if (isSaju) {
+    for (const gender of ['female', 'male']) {
+      for (const type of ['yin100', 'yin75', 'balanced', 'yang75', 'yang100']) {
+        const key = `${gender}_${type}`;
+        if (!test.results?.[key]) {
+          errors.push(`결과 연결 누락: ${key}`);
+        }
+      }
+    }
+  }
   if (!test.results || !Object.keys(test.results).length) errors.push('결과 유형이 필요함');
   (test.questions || []).forEach((q, i) => {
     if ((!q.text && !q.image) || !Array.isArray(q.options) || q.options.length < 2) errors.push(`${i+1}번 질문: 문장과 선택지 2개 이상 필요`);
