@@ -9,11 +9,12 @@
     "preview": "vite preview --host 0.0.0.0",
     "check": "node scripts/validate-content.mjs && node scripts/test-engine.mjs"
   },
-  "dependencies": {
+ "dependencies": {
     "vite": "^6.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "lucide-react": "^0.468.0"
+    "lucide-react": "^0.468.0",
+    "manseryeok": "2.0.0"
   },
   "devDependencies": {}
 }
