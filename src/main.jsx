@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowLeft, ArrowRight, Copy, Instagram, Link2, RotateCcw, Share2, X } from 'lucide-react';
-import { SITE, CATEGORIES } from './content/site.js';
-import { TESTS } from './content/tests/index.js';
+import { SITE, CATEGORIES } from '../config/site.js';
+import { normalizeTest } from './core/registry.js';
 import { calculateResult, validateTest, scoreSummary } from './core/engine.js';
 import { createResultImage, downloadResultImage } from './core/result-image.js';
-import SajuForm from './core/SajuForm.jsx';
+import SajuForm from './components/SajuForm.jsx';
 import './style.css';
 
-/** 🔒 공통 시스템: 콘텐츠 파일은 src/content/tests/ 에서 관리하세요. */
+/** 🔒 공통 시스템: 테스트는 tests/각 폴더/test.js에서 관리합니다. */
+const modules = import.meta.glob('../tests/*/test.js', { eager: true, import: 'default' });
+const TESTS = Object.entries(modules).sort(([a],[b])=>a.localeCompare(b)).map(([file,test])=>normalizeTest(test,file.split('/').at(-2)));
 TESTS.forEach(validateTest);
 if (new Set(TESTS.map(t => t.id)).size !== TESTS.length) throw new Error('테스트 ID가 중복되었습니다.');
 const PUBLISHED = TESTS.filter(t => t.published !== false).sort((a,b)=>(b.createdAt || '').localeCompare(a.createdAt || ''));
@@ -16,7 +18,6 @@ function track(event, test, extra = {}) { window.gtag?.('event', event, { test_i
 const categories = t => Array.isArray(t.category) ? t.category : [t.category];
 function TestCard({test, onClick}) { return <button className="test-card" onClick={onClick}><div className={`thumbnail ${test.theme || 'lilac'}`}>{test.thumbnail ? <img src={imagePath(test.thumbnail)} alt=""/> : <span>{test.emoji || '✨'}</span>}{test.createdAt && Date.now()-Date.parse(test.createdAt) >= 0 && Date.now()-Date.parse(test.createdAt)<14*86400000 && <small className="new-label">NEW</small>}</div><div className="card-title">{test.title}</div></button>; }
 function AdSlot({name}) { return SITE.ads?.[name] ? <aside className="ad-slot" data-ad-slot={SITE.ads[name]} aria-label="광고"/> : null; }
-
 
 // 🔒 GitHub Pages 저장소 경로(/testplay/)를 포함한 이동/이미지 주소
 const BASE_PATH = import.meta.env.BASE_URL;
@@ -37,7 +38,7 @@ function App() {
   const [step, setStep] = useState(-1);
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
-  const [sajuResult, setSajuResult] = useState(null);
+  const [inputResult, setInputResult] = useState(null);
   const [toast, setToast] = useState('');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
@@ -48,27 +49,24 @@ function App() {
   const sharedResultKey = current ? readResult(current) : null;
   const isSaju = current?.scoring?.mode === 'saju';
 
-  const calculatedKey = finished && current
-    ? (isSaju
-        ? sajuResult?.resultId
-        : calculateResult(current, answers))
-    : null;
+  const calculatedKey = finished && current ? (isSaju ? inputResult?.resultId : calculateResult(current, answers)) : null;
   const resultKey = sharedResultKey || calculatedKey;
   const score = finished && current?.scoring?.mode === 'score' ? scoreSummary(current, answers) : null;
-  const result = resultKey && current ? current.results[resultKey] : null;
+  const baseResult = resultKey && current ? current.results[resultKey] : null;
+  const result = baseResult && calculatedKey === resultKey && inputResult?.subtitle != null ? { ...baseResult, subtitle: inputResult.subtitle } : baseResult;
   const baseUrl = current ? `${location.origin}${pagePath(`test/${current.id}`)}` : '';
   // 친구에게는 결과가 아니라 테스트 시작 주소를 공유합니다.
   const testUrl = baseUrl ? `${baseUrl}/` : "";
 
   useEffect(() => {
-    const onBack = () => { setRoute(readRoute()); setStep(-1); setAnswers([]); setFinished(false); setSajuResult(null); };
+    const onBack = () => { setRoute(readRoute()); setStep(-1); setAnswers([]); setFinished(false); setInputResult(null); };
     window.addEventListener('popstate', onBack);
     return () => window.removeEventListener('popstate', onBack);
   }, []);
   useEffect(() => { if(current) track('test_view',current); document.title = current ? `${current.title} | ${SITE.name}` : `${SITE.tagline} | ${SITE.name}`; }, [current]);
   function navigate(url) {
     history.pushState(null, '', url);
-    setRoute(readRoute()); setStep(-1); setAnswers([]); setFinished(false); setSajuResult(null);
+    setRoute(readRoute()); setStep(-1); setAnswers([]); setFinished(false); setInputResult(null);
     window.scrollTo(0, 0);
   }
   function restart() { navigate(pagePath(`test/${current.id}`)); }
@@ -112,26 +110,14 @@ function App() {
       return;
     }
 
-    const shareData = {
-      title: current.title,
-      url: testUrl,
-    };
+    const shareData = { title: current.title, url: testUrl };
 
     try {
-      const blob = await createResultImage(
-        current, result, SITE.name, score, imagePath
-      );
+      const blob = await createResultImage(current, result, SITE.name, score, imagePath);
 
-      const file = new File(
-        [blob],
-        `${current.id}-${resultKey}.png`,
-        { type: 'image/png' }
-      );
+      const file = new File([blob], `${current.id}-${resultKey}.png`, { type: 'image/png' });
 
-      const imageShareData = {
-        ...shareData,
-        files: [file],
-      };
+      const imageShareData = { ...shareData, files: [file] };
 
       // 이미지와 링크 동시 공유 지원 여부 확인
       if (navigator.canShare?.(imageShareData)) {
@@ -199,20 +185,10 @@ function App() {
         <h1>{current.title}</h1><p>{current.subtitle}</p>
         <button className="primary-btn" onClick={() => {track('test_start',current);setStep(0);}}>시작하기 <ArrowRight size={19}/></button><AdSlot name="intro"/>
       </section> : isSaju ? (
-        <SajuForm
-          calculate={current.scoring.calculate}
-          onBack={() => setStep(-1)}
-          onComplete={data => {
-            setSajuResult(data);
-            setFinished(true);
-
-            track('test_complete', current, {
-              result_type: data.resultId
-            });
-
-            window.scrollTo(0, 0);
-          }}
-        />
+        <SajuForm calculate={current.scoring.calculate} onBack={() => setStep(-1)} onComplete={data => {
+          if (!Object.hasOwn(current.results, data?.resultId)) throw Error('결과 유형이 연결되지 않았습니다.');
+          setInputResult(data); setFinished(true); track('test_complete', current, { result_type: data.resultId }); window.scrollTo(0, 0);
+        }}/>
       ) : <section className="panel question-panel">
         <div className="progress-label">Q{step + 1} <span>{step + 1} / {current.questions.length}</span></div>
         <div className="progress"><div style={{width:`${(step+1)/current.questions.length*100}%`}}/></div>

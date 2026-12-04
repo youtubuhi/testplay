@@ -1,12 +1,8 @@
-/** 🔒 시스템: 빌드가 끝날 때 공개 테스트별 SNS 링크 미리보기 HTML을 자동 생성합니다. */
-import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
+/** 🔒 시스템: 빌드가 끝날 때 이미지를 복사하고 공개 테스트별 SNS 링크 미리보기 HTML을 자동 생성합니다. */
+import { readFile, mkdir, writeFile, cp, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-
-const ROOT = process.cwd();
-const DIST = path.join(ROOT, 'dist');
-const TESTS_DIR = path.join(ROOT, 'src', 'content', 'tests');
-import { SITE } from '../src/content/site.js';
+import { ROOT, DIST, loadTests } from './load-tests.mjs';
+import { SITE } from '../config/site.js';
 const SITE_URL = SITE.url;
 const SITE_TITLE = SITE.name;
 
@@ -46,7 +42,7 @@ const distHtml = await readFile(path.join(DIST, 'index.html'), 'utf8');
 const homeHtml = withPreview(distHtml, {
   title: '가볍게 즐기는 별별 테스트',
   description: 'TEST PLAY에서 나에게 딱 맞는 재미있는 테스트를 찾아보세요.',
-  image: absoluteUrl(SITE.shareImage), // 🟢 추후 전용 사이트 로고 이미지로 교체 가능
+  image: absoluteUrl(SITE.shareImage),
   url: SITE_URL,
 });
 await writeFile(path.join(DIST, 'index.html'), homeHtml);
@@ -54,12 +50,13 @@ await writeFile(path.join(DIST, '404.html'), homeHtml); // React SPA의 예외 �
 
 let generated = 0;
 const urls = [SITE_URL];
-for (const filename of await readdir(TESTS_DIR)) {
-  if (!filename.endsWith('.js') || filename === 'index.js') continue;
-  const moduleUrl = pathToFileURL(path.join(TESTS_DIR, filename)).href;
-  const { default: test } = await import(moduleUrl);
-  if (!test || test.published === false) continue;
-  if (!/^[a-z0-9-]+$/.test(test.id)) throw new Error(`잘못된 테스트 ID: ${test.id}`);
+for (const {folder,test} of await loadTests()) {
+  // 테스트 폴더의 이미지만 배포합니다. 콘텐츠 JS 원본은 복사하지 않습니다.
+  const images = path.join(ROOT,'tests',folder,'images');
+  let exists = false;
+  try { exists = (await stat(images)).isDirectory(); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  if (exists) await cp(images,path.join(DIST,'tests',folder,'images'),{recursive:true,filter:source=>path.basename(source)!=='.gitkeep'});
+  if (test.published === false) continue;
   const output = path.join(DIST, 'test', test.id);
   await mkdir(output, { recursive: true });
   const url = new URL(`test/${test.id}/`, SITE_URL).href;

@@ -34,10 +34,8 @@ export function validateTest(test) {
   if (test.scoring?.mode === 'dimension' && (!Array.isArray(test.scoring.dimensions) || !test.scoring.outcomeMap)) throw new Error(`[${test.id}] 성향 조합 설정 필요`);
   if (!test.id || !/^[a-z0-9-]+$/.test(test.id)) errors.push('id는 영문 소문자, 숫자, - 만 사용');
   const isSaju = test.scoring?.mode === 'saju';
-
-  if (!test.title || !Array.isArray(test.questions) || (!isSaju && !test.questions.length)) {
-    errors.push('제목과 질문이 필요함');
-  }
+  if (!test.title || !Array.isArray(test.questions) || (!isSaju && !test.questions.length)) errors.push('제목과 질문이 필요함');
+  if (isSaju && typeof test.scoring.calculate !== 'function') errors.push('출생 정보 계산 함수 필요');
   if (!test.results || !Object.keys(test.results).length) errors.push('결과 유형이 필요함');
   (test.questions || []).forEach((q, i) => {
     if ((!q.text && !q.image) || !Array.isArray(q.options) || q.options.length < 2) errors.push(`${i+1}번 질문: 문장과 선택지 2개 이상 필요`);
