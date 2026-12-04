@@ -85,6 +85,16 @@ a { color: inherit; text-decoration: none; }
 .prev { margin: 25px auto 0; }
 
 /* 05. 결과: 색상별 히어로 + 큼직한 기본 폰트 이모지 */
+/* 공통 결과 로딩 */
+.loading-panel { padding: 65px 24px; }
+.loading-panel h2 { font-size: 22px; margin: 20px 0 10px; }
+.loading-panel p { color: var(--muted); font-size: 14px; }
+.loading-spinner { width: 46px; height: 46px; margin: auto; border: 4px solid var(--soft-purple); border-top-color: var(--purple); border-radius: 50%; animation: spin 1s linear infinite; }
+.loading-panel .progress { max-width: 260px; margin: 28px auto 0; }
+.loading-panel .progress > div { animation: loading-fill 1.5s linear forwards; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes loading-fill { from { width: 0; } to { width: 100%; } }
+@media(prefers-reduced-motion:reduce) { .loading-spinner,.loading-panel .progress > div { animation: none; } }
 .result-panel { padding: 19px 19px 36px; }
 .result-hero { padding: 36px 20px 31px; border-radius: 21px; background: #ffe3ba; color: #403544; text-align: center; }
 .result-hero h1 { margin: 0 0 11px; font-size: 35px; font-weight: 900; line-height: 1.3; letter-spacing: -1px; }
