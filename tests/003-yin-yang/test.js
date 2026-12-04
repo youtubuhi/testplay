@@ -7,7 +7,7 @@ export default {
   title: '나는 음의 인간일까, 양의 인간일까?',
   subtitle: '태어날 때부터 정해진 나의 음양 기운! 사주로 가볍게 즐기는 재미용 테스트',
   category: ['personality', 'fun'],
-  published: false,
+  published: true,
   createdAt: '2026-12-04',
   keywords: ['음양', '사주', '음의 여자', '양의 여자', '테토', '에겐'],
 
