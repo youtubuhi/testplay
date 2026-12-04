@@ -5,6 +5,7 @@ import { SITE, CATEGORIES } from './content/site.js';
 import { TESTS } from './content/tests/index.js';
 import { calculateResult, validateTest, scoreSummary } from './core/engine.js';
 import { createResultImage, downloadResultImage } from './core/result-image.js';
+import SajuForm from './core/SajuForm.jsx';
 import './style.css';
 
 /** 🔒 공통 시스템: 콘텐츠 파일은 src/content/tests/ 에서 관리하세요. */
@@ -36,6 +37,7 @@ function App() {
   const [step, setStep] = useState(-1);
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
+  const [sajuResult, setSajuResult] = useState(null);
   const [toast, setToast] = useState('');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
@@ -44,7 +46,13 @@ function App() {
   const current = PUBLISHED.find(t => t.id === route.id);
   // 공유된 결과 URL로 직접 들어올 때도 결과 페이지가 열립니다.
   const sharedResultKey = current ? readResult(current) : null;
-  const calculatedKey = finished && current ? calculateResult(current, answers) : null;
+  const isSaju = current?.scoring?.mode === 'saju';
+
+  const calculatedKey = finished && current
+    ? (isSaju
+        ? sajuResult?.resultId
+        : calculateResult(current, answers))
+    : null;
   const resultKey = sharedResultKey || calculatedKey;
   const score = finished && current?.scoring?.mode === 'score' ? scoreSummary(current, answers) : null;
   const result = resultKey && current ? current.results[resultKey] : null;
@@ -53,14 +61,14 @@ function App() {
   const testUrl = baseUrl ? `${baseUrl}/` : "";
 
   useEffect(() => {
-    const onBack = () => { setRoute(readRoute()); setStep(-1); setAnswers([]); setFinished(false); };
+    const onBack = () => { setRoute(readRoute()); setStep(-1); setAnswers([]); setFinished(false); setSajuResult(null); };
     window.addEventListener('popstate', onBack);
     return () => window.removeEventListener('popstate', onBack);
   }, []);
   useEffect(() => { if(current) track('test_view',current); document.title = current ? `${current.title} | ${SITE.name}` : `${SITE.tagline} | ${SITE.name}`; }, [current]);
   function navigate(url) {
     history.pushState(null, '', url);
-    setRoute(readRoute()); setStep(-1); setAnswers([]); setFinished(false);
+    setRoute(readRoute()); setStep(-1); setAnswers([]); setFinished(false); setSajuResult(null);
     window.scrollTo(0, 0);
   }
   function restart() { navigate(pagePath(`test/${current.id}`)); }
@@ -190,7 +198,21 @@ function App() {
         <div className={`intro-image ${current.theme || 'lilac'}`}>{current.thumbnail ? <img src={imagePath(current.thumbnail)} alt=""/> : <span>{current.emoji || '✨'}</span>}</div>
         <h1>{current.title}</h1><p>{current.subtitle}</p>
         <button className="primary-btn" onClick={() => {track('test_start',current);setStep(0);}}>시작하기 <ArrowRight size={19}/></button><AdSlot name="intro"/>
-      </section> : <section className="panel question-panel">
+      </section> : isSaju ? (
+        <SajuForm
+          onBack={() => setStep(-1)}
+          onComplete={data => {
+            setSajuResult(data);
+            setFinished(true);
+
+            track('test_complete', current, {
+              result_type: data.resultId
+            });
+
+            window.scrollTo(0, 0);
+          }}
+        />
+      ) : <section className="panel question-panel">
         <div className="progress-label">Q{step + 1} <span>{step + 1} / {current.questions.length}</span></div>
         <div className="progress"><div style={{width:`${(step+1)/current.questions.length*100}%`}}/></div>
         {current.questions[step].image && <img className="question-image" src={imagePath(current.questions[step].image)} alt={current.questions[step].imageAlt || "질문 이미지"}/>}<h1>{current.questions[step].text}</h1>
