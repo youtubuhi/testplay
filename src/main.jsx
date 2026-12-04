@@ -200,6 +200,7 @@ function App() {
         <button className="primary-btn" onClick={() => {track('test_start',current);setStep(0);}}>시작하기 <ArrowRight size={19}/></button><AdSlot name="intro"/>
       </section> : isSaju ? (
         <SajuForm
+          calculate={current.scoring.calculate}
           onBack={() => setStep(-1)}
           onComplete={data => {
             setSajuResult(data);
