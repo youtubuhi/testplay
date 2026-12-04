@@ -38,6 +38,7 @@ function App() {
   const [step, setStep] = useState(-1);
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [inputResult, setInputResult] = useState(null);
   const [toast, setToast] = useState('');
   const [query, setQuery] = useState('');
@@ -59,17 +60,24 @@ function App() {
   const testUrl = baseUrl ? `${baseUrl}/` : "";
 
   useEffect(() => {
-    const onBack = () => { setRoute(readRoute()); setStep(-1); setAnswers([]); setFinished(false); setInputResult(null); };
+    const onBack = () => { setRoute(readRoute()); setStep(-1); setAnswers([]); setFinished(false); setInputResult(null); setLoading(false); };
     window.addEventListener('popstate', onBack);
     return () => window.removeEventListener('popstate', onBack);
   }, []);
   useEffect(() => { if(current) track('test_view',current); document.title = current ? `${current.title} | ${SITE.name}` : `${SITE.tagline} | ${SITE.name}`; }, [current]);
   function navigate(url) {
     history.pushState(null, '', url);
-    setRoute(readRoute()); setStep(-1); setAnswers([]); setFinished(false); setInputResult(null);
+    setRoute(readRoute()); setStep(-1); setAnswers([]); setFinished(false); setInputResult(null); setLoading(false);
     window.scrollTo(0, 0);
   }
   function restart() { navigate(pagePath(`test/${current.id}`)); }
+  // 공통 결과 로딩 (1500ms = 1.5초)
+useEffect(() => {
+  if (!loading) return;
+  window.scrollTo(0, 0);
+  const timer = setTimeout(() => { setLoading(false); setFinished(true); }, 1500);
+  return () => clearTimeout(timer);
+}, [loading]);
   function notice(message) { setToast(message); setTimeout(() => setToast(''), 2700); }
   async function copyLink() {
     track('test_link_copy', current);
@@ -142,7 +150,7 @@ function App() {
   function choose(index) {
     const next = [...answers]; next[step] = index; setAnswers(next);
     track('test_progress',current,{ question_number: step+1 });
-    if (step === current.questions.length - 1) { setFinished(true); track('test_complete',current,{result_type:calculateResult(current,next)}); }
+    if (step === current.questions.length - 1) { setLoading(true); track('test_complete',current,{result_type:calculateResult(current,next)}); }
     else setStep(step + 1);
   }
   return <div className="app">
@@ -158,7 +166,12 @@ function App() {
       {!visibleTests.length && <p>검색 결과가 없어요.</p>}
     </main> : current ? <main className="container player" style={current.accent ? {'--purple':current.accent,'--purple-dark':current.accent} : undefined}>
       <button className="back" onClick={() => navigate(pagePath())}><ArrowLeft size={16}/> 전체 테스트</button>
-      {result ? <section className="panel result-panel">
+      {loading ? <section className="panel loading-panel" role="status">
+  <div className="loading-spinner"/>
+  <h2>결과를 분석하고 있어요...</h2>
+  <p>곧 당신의 결과가 공개됩니다!</p>
+  <div className="progress"><div/></div>
+</section> : result ? <section className="panel result-panel">
         <div className="result-hero" style={{backgroundColor: result.color || undefined}}>
           <h1>{result.title}</h1>
           {current.resultHeading && <p className="result-lead">{current.resultHeading}</p>}
@@ -187,7 +200,7 @@ function App() {
       </section> : isSaju ? (
         <SajuForm calculate={current.scoring.calculate} onBack={() => setStep(-1)} onComplete={data => {
           if (!Object.hasOwn(current.results, data?.resultId)) throw Error('결과 유형이 연결되지 않았습니다.');
-          setInputResult(data); setFinished(true); track('test_complete', current, { result_type: data.resultId }); window.scrollTo(0, 0);
+          setInputResult(data); setLoading(true); track('test_complete', current, { result_type: data.resultId }); window.scrollTo(0, 0);
         }}/>
       ) : <section className="panel question-panel">
         <div className="progress-label">Q{step + 1} <span>{step + 1} / {current.questions.length}</span></div>
