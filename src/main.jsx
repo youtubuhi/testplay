@@ -183,7 +183,7 @@ useEffect(() => {
         {result.traits?.length > 0 && <ul className="traits">{result.traits.map((t,i) => <li key={i}>{t}</li>)}</ul>}{result.compatibility && <div>{Object.entries(result.compatibility).map(([label,value])=><p key={label}>{label}: {value}</p>)}</div>}</div>}<AdSlot name="result"/>
         <div className="action-list">
           <button className="share-btn" onClick={copyResultImage}><Copy size={19}/> 결과 이미지 복사하기</button>
-          {canNativeShare && <button className="secondary-btn" onClick={shareResult}><Share2 size={18}/> 테스트 공유하기</button>}
+          {canNativeShare && <button className="secondary-btn" onClick={shareResult}><Share2 size={18}/> 테스트 결과 공유하기</button>}
           <button className="secondary-btn" onClick={copyLink}><Link2 size={18}/> 테스트 링크 복사</button>
           <button className="ghost-btn" onClick={restart}><RotateCcw size={17}/> 다시 테스트하기</button>
           <button className="ghost-btn" onClick={() => navigate(pagePath())}>다른 테스트 보기 <ArrowRight size={17}/></button></div>
