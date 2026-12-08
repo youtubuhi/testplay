@@ -4,7 +4,7 @@ export default prepareTest({
   // 🟢 01. 기본 정보
   id: "toast-taste",
   title: "내 입맛에 딱 맞는 이삭토스트는?",
-  subtitle: "이순채님, 제 토스트도 만들어 주세요! 10가지 취향으로 찾는 나의 운명 토스트.",
+  subtitle: "취향으로 찾는 나의 운명 토스트.",
   category: "fun",
   published: true,
   createdAt: "2026-12-08",
@@ -20,7 +20,7 @@ export default prepareTest({
   // 🟢 03. 결과 화면 및 공유 설정
   resultHeading: "나의 운명 토스트",
   descriptionHeading: "나의 입맛 프로필",
-  disclaimer: "※ 비공식 팬메이드 테스트 · 맛 분류는 제작자 추정 · 매장별 메뉴·재료 상이 · 알레르기 판별용 아님",
+  disclaimer: "비공식 테스트 · 매장별 메뉴·재료 상이",
   sourceUrl: "https://www.isaac-toast.co.kr/menu/menu.php?catcode=10101000&page=1&ptype=list",
 
   // 🟢 04. 질문 및 선택지
