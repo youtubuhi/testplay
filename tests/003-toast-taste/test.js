@@ -12,7 +12,7 @@ export default prepareTest({
 
   // 🟢 02. 이미지 및 디자인
   thumbnail: "cover.png",
-  shareImage: "share.png",
+  shareImage: "cover.png",
   emoji: "🍞",
   theme: "peach",
   accent: "#B84A32",
