@@ -20,7 +20,7 @@ export default prepareTest({
   // 🟢 03. 결과 화면 및 공유 설정
   resultHeading: "나의 운명 토스트",
   descriptionHeading: "나의 입맛 프로필",
-  disclaimer: "비공식 테스트 · 매장별 메뉴·재료 상이",
+  disclaimer: "※ 비공식 테스트로 매장별 메뉴·재료 상이할 수 있음",
   sourceUrl: "https://www.isaac-toast.co.kr/menu/menu.php?catcode=10101000&page=1&ptype=list",
 
   // 🟢 04. 질문 및 선택지
