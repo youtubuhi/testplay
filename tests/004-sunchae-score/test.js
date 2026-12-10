@@ -6,8 +6,8 @@ export default {
   title: '나의 순채력은 몇 %일까?',
   subtitle: '이순채의 재림인가, 월루계의 이순채인가?',
   category: 'fun',
-  published: false, // 이미지 완성 후 true로 변경
-  createdAt: '2026-12-09',
+  published: true,
+  createdAt: '2026-12-10',
   keywords: ['이순채', '순채력', '이삭토스트', '직장인', '알바', '월급루팡', '월루', '직장생활'],
 
   // 🟢 02. 이미지 및 디자인
